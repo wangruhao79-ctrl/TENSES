@@ -1,0 +1,117 @@
+<div class="card">
+<h2>🎧 Listening Intensive Practice</h2>
+
+<p><b>Step 1: Listen & Type (Dictation)</b></p>
+
+<button onclick="playListening()">🔊 Play Sentence</button><br><br>
+<input id="listenInput" placeholder="Type what you hear...">
+<button onclick="checkListening()">Check</button>
+<p id="listenResult"></p>
+
+<p><b>Step 2: Choose the correct meaning</b></p>
+
+<div id="mcq"></div>
+
+<button onclick="nextListening()">Next ▶</button>
+
+</div>
+
+<script>
+
+// DATA (tăng dần độ khó)
+let listeningData = [
+{
+text: "I went to school yesterday",
+answers: ["Present", "Past", "Future"],
+correct: "Past"
+},
+{
+text: "She is reading a book now",
+answers: ["Past", "Present Continuous", "Future"],
+correct: "Present Continuous"
+},
+{
+text: "I will travel tomorrow",
+answers: ["Past", "Future", "Present"],
+correct: "Future"
+},
+{
+text: "They play football every day",
+answers: ["Past", "Present Simple", "Future"],
+correct: "Present Simple"
+},
+{
+text: "We are going to watch a movie tonight",
+answers: ["Future plan", "Past", "Habit"],
+correct: "Future plan"
+},
+{
+text: "He bought a new phone last week",
+answers: ["Past", "Future", "Now"],
+correct: "Past"
+},
+{
+text: "I am studying English at the moment",
+answers: ["Past", "Continuous", "Future"],
+correct: "Continuous"
+},
+{
+text: "She will call you later",
+answers: ["Promise", "Past", "Habit"],
+correct: "Promise"
+}
+];
+
+let current = 0;
+
+// PLAY AUDIO
+function playListening(){
+    let msg = new SpeechSynthesisUtterance(listeningData[current].text);
+    msg.rate = 0.9; // chậm hơn cho A1-A2
+    speechSynthesis.speak(msg);
+}
+
+// CHECK DICTATION
+function checkListening(){
+    let input = document.getElementById("listenInput").value.toLowerCase();
+    let correct = listeningData[current].text.toLowerCase();
+
+    if(input === correct){
+        listenResult.innerHTML = "✅ Perfect!";
+        updateProgress();
+    } else {
+        listenResult.innerHTML = "❌ Try again! Hint: " + correct;
+    }
+}
+
+// LOAD MCQ
+function loadMCQ(){
+    let q = listeningData[current];
+    let html = "<p>"+q.text+"</p>";
+    q.answers.forEach(a=>{
+        html += `<button onclick="checkMCQ('${a}')">${a}</button>`;
+    });
+    document.getElementById("mcq").innerHTML = html;
+}
+
+function checkMCQ(ans){
+    if(ans === listeningData[current].correct){
+        alert("Correct!");
+        updateProgress();
+    } else {
+        alert("Try again!");
+    }
+}
+
+// NEXT
+function nextListening(){
+    current = (current + 1) % listeningData.length;
+    document.getElementById("listenInput").value = "";
+    listenResult.innerHTML = "";
+    loadMCQ();
+}
+
+// INIT
+loadMCQ();
+
+</script>
